@@ -4,7 +4,6 @@ import {
   PlusCircle,
   Search,
   Megaphone,
-  ShieldCheck,
   Leaf,
   Info,
 } from 'lucide-react';
@@ -70,36 +69,7 @@ export default function Layout() {
                 {label}
               </NavLink>
             ))}
-
-            <NavLink
-              to="/admin"
-              className={({ isActive }) =>
-                `ml-2 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                  isActive
-                    ? 'border-emerald-300 bg-emerald-50 text-[#15803d]'
-                    : 'border-slate-200 text-slate-500 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700'
-                }`
-              }
-            >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Admin
-            </NavLink>
           </nav>
-
-          {/* Acceso discreto Admin en móvil */}
-          <NavLink
-            to="/admin"
-            className={({ isActive }) =>
-              `inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium md:hidden ${
-                isActive
-                  ? 'border-emerald-300 bg-emerald-50 text-[#15803d]'
-                  : 'border-slate-200 text-slate-500'
-              }`
-            }
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Admin
-          </NavLink>
         </div>
 
         {/* Franja informativa de límites del sistema */}
