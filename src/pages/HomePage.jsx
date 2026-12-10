@@ -6,6 +6,8 @@ import {
   RefreshCw,
   AlertCircle,
   FileText,
+  SearchX,
+  RotateCcw,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import LaredoMap from '../components/LaredoMap';
@@ -197,13 +199,42 @@ export default function HomePage() {
             ))}
           </div>
         ) : filteredReportes.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-            <p className="text-sm font-semibold text-slate-700">
-              No se encontraron reportes con los filtros seleccionados.
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+              <SearchX className="h-6 w-6" />
+            </div>
+            <p className="mt-3 text-base font-bold text-slate-800">
+              {filters.sector
+                ? `No hay reportes registrados en «${filters.sector}» con estos filtros`
+                : 'No encontramos coincidencias para los filtros seleccionados'}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Prueba ampliando el rango de fechas o limpiando los filtros.
+            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-500">
+              {reportes.length === 0
+                ? 'Aún no se han registrado observaciones comunitarias. Puedes ser el primero en reportar un avistamiento.'
+                : 'Esto significa que no existen reportes comunitarios que coincidan con la combinación de sector, estado o fechas elegida.'}
             </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              {(filters.sector ||
+                filters.estado ||
+                filters.fechaDesde ||
+                filters.fechaHasta) && (
+                <button
+                  type="button"
+                  onClick={() => setFilters(INITIAL_FILTERS)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#15803d] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-emerald-800"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Limpiar filtros y ver todos ({reportes.length})
+                </button>
+              )}
+              <Link
+                to="/registrar"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+              >
+                <PlusCircle className="h-3.5 w-3.5 text-[#15803d]" />
+                Registrar un reporte
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

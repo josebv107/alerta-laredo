@@ -12,6 +12,8 @@ import {
   XCircle,
   Loader2,
   Megaphone,
+  SearchX,
+  Map,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured, CONFIG_ERROR_MESSAGE } from '../lib/supabase';
 import { ESTADO_META } from '../constants/laredo';
@@ -48,6 +50,7 @@ export default function ConsultPage() {
   const [reporte, setReporte] = useState(null);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [notFoundCode, setNotFoundCode] = useState('');
   const [error, setError] = useState('');
 
   async function lookupCode(rawCode) {
@@ -61,6 +64,7 @@ export default function ConsultPage() {
 
     setLoading(true);
     setError('');
+    setNotFoundCode('');
     setSearched(true);
     setReporte(null);
 
@@ -74,16 +78,14 @@ export default function ConsultPage() {
       if (queryError) throw queryError;
 
       if (!data) {
-        setError(
-          `No se encontró ningún reporte con el código "${cleaned}". Verifica que esté escrito correctamente (ejemplo: LRD-2026-A4F9).`
-        );
+        setNotFoundCode(cleaned);
       } else {
         setReporte(data);
       }
     } catch (err) {
       console.error('Error consultando código:', err);
       setError(
-        'Ocurrió un error al consultar el código. Verifica tu conexión a internet e inténtalo de nuevo.'
+        'Ocurrió un error de conexión al consultar el código. Verifica tu internet e inténtalo de nuevo.'
       );
     } finally {
       setLoading(false);
@@ -153,13 +155,55 @@ export default function ConsultPage() {
         </button>
       </form>
 
-      {/* Error o no encontrado */}
+      {/* Error de conexión */}
       {error && (
         <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
           <div>
-            <p className="font-semibold">Sin resultados</p>
+            <p className="font-semibold">Error de conexión</p>
             <p className="mt-0.5">{error}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Mensaje amigable cuando el código no existe */}
+      {notFoundCode && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+            <SearchX className="h-6 w-6" />
+          </div>
+          <h2 className="mt-3 text-base font-bold text-slate-900">
+            No encontramos un reporte con el código{' '}
+            <span className="font-mono text-amber-900">«{notFoundCode}»</span>
+          </h2>
+          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-600">
+            Revisa que el código esté completo y con guiones (por ejemplo:{' '}
+            <span className="font-mono font-semibold text-slate-800">
+              LRD-2026-A4F9
+            </span>
+            ), sin espacios adicionales.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setCodeInput('');
+                setNotFoundCode('');
+                setSearched(false);
+                setSearchParams({});
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#15803d] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-emerald-800"
+            >
+              <Search className="h-3.5 w-3.5" />
+              Intentar con otro código
+            </button>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+            >
+              <Map className="h-3.5 w-3.5 text-[#15803d]" />
+              Ver reportes en el mapa
+            </Link>
           </div>
         </div>
       )}

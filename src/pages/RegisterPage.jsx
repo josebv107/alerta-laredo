@@ -25,6 +25,9 @@ import {
   toLocalDateTimeInputValue,
 } from '../lib/formatters';
 import SupabaseWarning from '../components/SupabaseWarning';
+import SectorLocationPicker, {
+  findNearestSector,
+} from '../components/SectorLocationPicker';
 
 const MAX_DESC_LENGTH = 400;
 
@@ -33,6 +36,11 @@ export default function RegisterPage() {
     toLocalDateTimeInputValue(new Date())
   );
   const [sector, setSector] = useState(SECTORES_LAREDO[0].nombre);
+  const [coords, setCoords] = useState({
+    lat: SECTORES_LAREDO[0].lat,
+    lng: SECTORES_LAREDO[0].lng,
+  });
+  const [isCustomPosition, setIsCustomPosition] = useState(false);
   const [tipoObservacion, setTipoObservacion] = useState(TIPOS_OBSERVACION[0]);
   const [descripcion, setDescripcion] = useState('');
   const [consentimiento, setConsentimiento] = useState(false);
@@ -89,9 +97,41 @@ export default function RegisterPage() {
     }
   }
 
+  function handleSectorChange(nextSectorName) {
+    const sectorData = getSectorByName(nextSectorName);
+    setSector(sectorData.nombre);
+    setCoords({ lat: sectorData.lat, lng: sectorData.lng });
+    setIsCustomPosition(false);
+  }
+
+  function handlePickLocation(pickedLat, pickedLng, explicitSectorName) {
+    if (explicitSectorName) {
+      setSector(explicitSectorName);
+      setCoords({ lat: pickedLat, lng: pickedLng });
+      setIsCustomPosition(false);
+      return;
+    }
+
+    const nearestSector = findNearestSector(pickedLat, pickedLng);
+    setSector(nearestSector);
+    setCoords({ lat: pickedLat, lng: pickedLng });
+    setIsCustomPosition(true);
+  }
+
+  function handleResetToSector() {
+    const sectorData = getSectorByName(sector);
+    setCoords({ lat: sectorData.lat, lng: sectorData.lng });
+    setIsCustomPosition(false);
+  }
+
   function resetForm() {
     setFechaEvento(toLocalDateTimeInputValue(new Date()));
     setSector(SECTORES_LAREDO[0].nombre);
+    setCoords({
+      lat: SECTORES_LAREDO[0].lat,
+      lng: SECTORES_LAREDO[0].lng,
+    });
+    setIsCustomPosition(false);
     setTipoObservacion(TIPOS_OBSERVACION[0]);
     setDescripcion('');
     setConsentimiento(false);
@@ -182,8 +222,8 @@ export default function RegisterPage() {
         codigo,
         fecha_evento: parsedDate.toISOString(),
         sector: sectorData.nombre,
-        lat_aprox: sectorData.lat,
-        lng_aprox: sectorData.lng,
+        lat_aprox: coords.lat,
+        lng_aprox: coords.lng,
         tipo_observacion: tipoObservacion,
         descripcion: trimmedDesc,
         foto_url: fotoUrl,
@@ -346,7 +386,7 @@ export default function RegisterPage() {
               id="sector-laredo"
               required
               value={sector}
-              onChange={(e) => setSector(e.target.value)}
+              onChange={(e) => handleSectorChange(e.target.value)}
               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#15803d] focus:ring-2 focus:ring-emerald-200 focus:outline-none"
             >
               {SECTORES_LAREDO.map((s) => (
@@ -358,8 +398,18 @@ export default function RegisterPage() {
           </div>
           <p className="mt-1 inline-flex items-center gap-1 text-xs text-slate-500">
             <MapPin className="h-3.5 w-3.5 text-[#15803d]" />
-            Se mostrará como una zona aproximada de 400 m en el mapa.
+            Elige un sector de la lista o marca la zona aproximada directamente
+            en el mapa.
           </p>
+
+          <SectorLocationPicker
+            sectorName={sector}
+            lat={coords.lat}
+            lng={coords.lng}
+            isCustomPosition={isCustomPosition}
+            onPickLocation={handlePickLocation}
+            onResetToSector={handleResetToSector}
+          />
         </div>
 
         {/* 3. Tipo de observación */}
